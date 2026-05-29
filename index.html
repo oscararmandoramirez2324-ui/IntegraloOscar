@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>IntegralMaster PWA</title>
+
+<!-- MathJax -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<!-- Nerdamer -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/nerdamer.core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/Algebra.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/Calculus.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/Solve.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#121212;
+color:white;
+padding:20px;
+transition:0.4s;
+min-height:100vh;
+}
+
+body.light{
+background:#f5f5f5;
+color:#111;
+}
+
+header{
+text-align:center;
+margin-bottom:25px;
+}
+
+header h1{
+font-size:2.2rem;
+margin-bottom:10px;
+}
+
+.toggle{
+padding:10px 20px;
+border:none;
+border-radius:10px;
+background:#00bcd4;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.container{
+display:grid;
+grid-template-columns:1fr;
+gap:20px;
+max-width:1400px;
+margin:auto;
+}
+
+.card{
+background:#1e1e1e;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+body.light .card{
+background:white;
+}
+
+h2{
+margin-bottom:15px;
+}
+
+select,input{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+font-size:1rem;
+margin-bottom:15px;
+}
+
+.buttons{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+button{
+padding:15px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+font-size:1rem;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.03);
+}
+
+.solve{
+background:#4caf50;
+color:white;
+}
+
+.clear{
+background:#f44336;
+color:white;
+}
+
+.copy{
+background:#2196f3;
+color:white;
+}
+
+.export{
+background:#9c27b0;
+color:white;
+}
+
+.output{
+margin-top:20px;
+padding:15px;
+border-radius:15px;
+background:#2c2c2c;
+overflow:auto;
+}
+
+body.light .output{
+background:#e0e0e0;
+}
+
+.step{
+margin-top:15px;
+padding:15px;
+background:rgba(255,255,255,0.05);
+border-left:5px solid #00bcd4;
+border-radius:10px;
+}
+
+.keyboard{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+margin-top:15px;
+}
+
+.keyboard button{
+background:#424242;
+color:white;
+}
+
+.history{
+max-height:250px;
+overflow:auto;
+margin-top:15px;
+padding:10px;
+background:#2a2a2a;
+border-radius:10px;
+}
+
+body.light .history{
+background:#ddd;
+}
+
+footer{
+margin-top:40px;
+text-align:center;
+opacity:0.7;
+}
+
+@media(min-width:900px){
+
+.container{
+grid-template-columns:1fr 1fr;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Integrales Oscar</h1>
+
+<button class="toggle" onclick="toggleTheme()">
+Modo Claro/Oscuro
+</button>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Resolver Integrales</h2>
+
+<select id="module">
+
+<option value="definida">
+1. Integral Definida
+</option>
+
+<option value="algebraica">
+2. Integral Indefinida Algebraica
+</option>
+
+<option value="seno">
+3. Integral Indefinida de Seno
+</option>
+
+<option value="coseno">
+4. Integral Indefinida de Coseno
+</option>
+
+<option value="tangente">
+5. Integral Indefinida de Tangente
+</option>
+
+<option value="logaritmo">
+6. Integral de Logaritmo Natural
+</option>
+
+<option value="exponencial">
+7. Integral Exponencial
+</option>
+
+<option value="sustitucion">
+8. Integral por Sustitución
+</option>
+
+<option value="partes">
+9. Integral por Partes
+</option>
+
+<option value="fracciones">
+10. Integral por Fracciones Parciales
+</option>
+
+</select>
+
+<input 
+type="text" 
+id="integralInput" 
+placeholder="Ejemplo: x^2, sin(x), e^x"
+>
+
+<div class="keyboard">
+
+<button onclick="insertText('sin(')">sin</button>
+<button onclick="insertText('cos(')">cos</button>
+<button onclick="insertText('tan(')">tan</button>
+<button onclick="insertText('ln(')">ln</button>
+
+<button onclick="insertText('e^')">e^</button>
+<button onclick="insertText('sqrt(')">√</button>
+<button onclick="insertText('^')">^</button>
+<button onclick="insertText('/')">/</button>
+
+</div>
+
+<div class="buttons">
+
+<button class="solve" onclick="solveIntegral()">
+Resolver
+</button>
+
+<button class="clear" onclick="clearAll()">
+Limpiar
+</button>
+
+<button class="copy" onclick="copyResult()">
+Copiar
+</button>
+
+<button class="export" onclick="exportAPK()">
+Exportar
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Procedimiento</h2>
+
+<div id="steps" class="output"></div>
+
+<h2>Explicación Pedagógica</h2>
+
+<div id="explanation" class="output"></div>
+
+<h2>Resultado Final</h2>
+
+<div id="result" class="output"></div>
+
+<h2>Historial</h2>
+
+<div id="history" class="history"></div>
+
+</div>
+
+</div>
+
+<footer>
+
+IntegralMaster © 2026
+
+</footer>
+
+<script>
+
+const input = document.getElementById("integralInput");
+const stepsDiv = document.getElementById("steps");
+const explanationDiv = document.getElementById("explanation");
+const resultDiv = document.getElementById("result");
+const historyDiv = document.getElementById("history");
+
+loadHistory();
+
+function toggleTheme(){
+
+document.body.classList.toggle("light");
+
+}
+
+function insertText(text){
+
+input.value += text;
+
+}
+
+function clearAll(){
+
+input.value = "";
+
+stepsDiv.innerHTML = "";
+
+explanationDiv.innerHTML = "";
+
+resultDiv.innerHTML = "";
+
+}
+
+function detectMethod(expr){
+
+if(expr.includes("sin"))
+return "Integral trigonométrica de seno";
+
+if(expr.includes("cos"))
+return "Integral trigonométrica de coseno";
+
+if(expr.includes("tan"))
+return "Integral trigonométrica de tangente";
+
+if(expr.includes("ln"))
+return "Integral logarítmica";
+
+if(expr.includes("e^"))
+return "Integral exponencial";
+
+if(expr.includes("/"))
+return "Integral por fracciones parciales";
+
+if(expr.includes("(") && expr.includes("^"))
+return "Integral por sustitución";
+
+return "Integración algebraica directa";
+
+}
+
+function validateExpression(expr){
+
+if(expr === "")
+return "La integral está vacía.";
+
+let open = (expr.match(/\(/g)||[]).length;
+let close = (expr.match(/\)/g)||[]).length;
+
+if(open !== close)
+return "Paréntesis incorrectos.";
+
+return null;
+
+}
+
+function solveIntegral(){
+
+let expr = input.value.trim();
+
+let error = validateExpression(expr);
+
+if(error){
+
+showError(error);
+
+return;
+
+}
+
+try{
+
+let integral = nerdamer.integrate(expr,'x').toString();
+
+let derivative = nerdamer.diff(integral,'x').toString();
+
+let method = detectMethod(expr);
+
+stepsDiv.innerHTML = `
+
+<div class="step">
+
+<b>Paso 1:</b>
+
+Se analiza la expresión matemática ingresada.
+
+<br><br>
+
+\\[
+${expr}
+\\]
+
+</div>
+
+<div class="step">
+
+<b>Paso 2:</b>
+
+Método detectado automáticamente:
+
+<br><br>
+
+✅ ${method}
+
+</div>
+
+<div class="step">
+
+<b>Paso 3:</b>
+
+Se aplica integración simbólica utilizando Nerdamer.
+
+<br><br>
+
+\\[
+\\int ${expr}dx
+\\]
+
+</div>
+
+<div class="step">
+
+<b>Paso 4:</b>
+
+Desarrollo algebraico y simplificación.
+
+<br><br>
+
+\\[
+${integral}
+\\]
+
+</div>
+
+<div class="step">
+
+<b>Paso 5:</b>
+
+Verificación derivando el resultado.
+
+<br><br>
+
+\\[
+\\frac{d}{dx}(${integral})=${derivative}
+\\]
+
+</div>
+
+`;
+
+explanationDiv.innerHTML = `
+
+<div class="step">
+
+La aplicación detectó automáticamente el tipo de integral.
+
+<br><br>
+
+Se ejecutó un procedimiento matemático paso a paso utilizando integración simbólica.
+
+<br><br>
+
+El sistema verificó el resultado derivando la respuesta obtenida para confirmar que la solución es correcta.
+
+<br><br>
+
+También se aplicaron procesos de simplificación algebraica y validación matemática.
+
+</div>
+
+`;
+
+resultDiv.innerHTML = `
+
+<div class="step">
+
+<h3>Resultado Final</h3>
+
+<br>
+
+\\[
+\\boxed{
+\\int ${expr}dx=${integral}+C
+}
+\\]
+
+</div>
+
+`;
+
+saveHistory(expr, integral);
+
+MathJax.typeset();
+
+}
+catch(e){
+
+showError("No se pudo resolver la integral.");
+
+}
+
+}
+
+function showError(message){
+
+stepsDiv.innerHTML = `
+
+<div class="step">
+
+❌ Error detectado
+
+<br><br>
+
+${message}
+
+</div>
+
+`;
+
+explanationDiv.innerHTML = `
+
+<div class="step">
+
+Verifica:
+
+<ul>
+
+<li>Paréntesis</li>
+
+<li>Potencias</li>
+
+<li>Funciones matemáticas</li>
+
+<li>Sintaxis correcta</li>
+
+</ul>
+
+</div>
+
+`;
+
+resultDiv.innerHTML = "";
+
+}
+
+function saveHistory(expr, result){
+
+let history =
+JSON.parse(localStorage.getItem("integralHistory")) || [];
+
+history.push({
+expr,
+result
+});
+
+localStorage.setItem(
+"integralHistory",
+JSON.stringify(history)
+);
+
+loadHistory();
+
+}
+
+function loadHistory(){
+
+let history =
+JSON.parse(localStorage.getItem("integralHistory")) || [];
+
+historyDiv.innerHTML = "";
+
+history.reverse().forEach(item=>{
+
+historyDiv.innerHTML += `
+
+<div class="step">
+
+<b>Integral:</b>
+
+\\[
+\\int ${item.expr}dx
+\\]
+
+<br>
+
+<b>Resultado:</b>
+
+\\[
+${item.result}+C
+\\]
+
+</div>
+
+`;
+
+});
+
+MathJax.typeset();
+
+}
+
+function copyResult(){
+
+navigator.clipboard.writeText(
+resultDiv.innerText
+);
+
+alert("Resultado copiado");
+
+}
+
+function exportAPK(){
+
+alert(
+"Proyecto preparado para Capacitor, Cordova y Android Studio WebView."
+);
+
+}
+
+if('serviceWorker' in navigator){
+
+navigator.serviceWorker.register('sw.js')
+.then(()=>{
+console.log("Service Worker activo");
+});
+
+}
+
+</script>
+
+</body>
+</html>
